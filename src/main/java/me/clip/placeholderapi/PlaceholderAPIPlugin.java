@@ -255,6 +255,12 @@ public final class PlaceholderAPIPlugin extends JavaPlugin {
     }
 
     private void setupMetrics() {
+        // Skip shaded bStats 3.1.0 on Folia (calls legacy BukkitScheduler.runTask -> UnsupportedOperationException).
+        try {
+            Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
+            return;
+        } catch (ClassNotFoundException ignored) {
+        }
         final Metrics metrics = new Metrics(this, 438);
         metrics.addCustomChart(new SimplePie("using_expansion_cloud",
                 () -> getPlaceholderAPIConfig().isCloudEnabled() ? "yes" : "no"));
